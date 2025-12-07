@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+
+{% block title %}Book Room{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <h2>Book Room {{ room.room_number }}</h2>
+        <p><strong>Hotel:</strong> {{ room.hotel.name }}</p>
+        <p><strong>Room Type:</strong> {{ room.room_type.name }}</p>
+        <p><strong>Price per night:</strong> ${{ room.price_per_night }}</p>
+        
+        <form method="POST">
+            {% csrf_token %}
+            {{ form.as_p }}
+            
+            {% if nights > 0 %}
+            <div class="alert alert-info">
+                <strong>Total:</strong> {{ nights }} night(s) × ${{ room.price_per_night }} = ${{ total_price|floatformat:2 }}
+            </div>
+            {% endif %}
+            
+            <button type="submit" class="btn btn-primary">Confirm Booking</button>
+            <a href="{% url 'hotel_detail' room.hotel.pk %}" class="btn btn-secondary">Cancel</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

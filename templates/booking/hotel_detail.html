@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ hotel.name }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <h1>{{ hotel.name }}</h1>
+        <p class="text-muted">{{ hotel.city }}, {{ hotel.country }}</p>
+        
+        {% if hotel.image %}
+        <img src="{{ hotel.image.url }}" class="img-fluid mb-4" alt="{{ hotel.name }}">
+        {% endif %}
+        
+        <h3>Description</h3>
+        <p>{{ hotel.description }}</p>
+        
+        <h3>Amenities</h3>
+        <ul>
+            {% for amenity in hotel.get_amenities_list %}
+            <li>{{ amenity }}</li>
+            {% endfor %}
+        </ul>
+        
+        <h3>Available Rooms</h3>
+        {% for room in rooms %}
+        <div class="card mb-3">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-8">
+                        <h5>Room {{ room.room_number }} - {{ room.room_type.name }}</h5>
+                        <p>{{ room.room_type.description }}</p>
+                        <p><strong>Max Occupancy:</strong> {{ room.room_type.max_occupancy }} guests</p>
+                        <p><strong>Price per night:</strong> ${{ room.price_per_night }}</p>
+                        {% if check_in and check_out %}
+                        <p><strong>Total for stay:</strong> ${{ room.price_per_night|floatformat:2 }}</p>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-4 text-end">
+                        {% if user.is_authenticated %}
+                        <a href="{% url 'book_room' room.id %}{% if check_in %}?check_in={{ check_in }}&check_out={{ check_out }}&guests={{ guests }}{% endif %}" 
+                           class="btn btn-primary">Book Now</a>
+                        {% else %}
+                        <a href="{% url 'login' %}" class="btn btn-primary">Login to Book</a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <p>No rooms available for selected dates.</p>
+        {% endfor %}
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <h5>Contact Information</h5>
+                <p><i class="bi bi-telephone"></i> {{ hotel.phone }}</p>
+                <p><i class="bi bi-envelope"></i> {{ hotel.email }}</p>
+                <p><i class="bi bi-geo-alt"></i> {{ hotel.address }}</p>
+                <p><i class="bi bi-star-fill text-warning"></i> Rating: {{ hotel.rating|floatformat:1 }}/5.0</p>
+            </div>
+        </div>
+        
+        <div class="card mt-3">
+            <div class="card-body">
+                <h5>Reviews</h5>
+                {% for review in reviews %}
+                <div class="mb-3">
+                    <strong>{{ review.guest.get_full_name }}</strong>
+                    <div>
+                        {% for i in "12345"|make_list %}
+                        {% if forloop.counter <= review.rating %}
+                        <i class="bi bi-star-fill text-warning"></i>
+                        {% else %}
+                        <i class="bi bi-star text-warning"></i>
+                        {% endif %}
+                        {% endfor %}
+                    </div>
+                    <p>{{ review.comment }}</p>
+                </div>
+                {% empty %}
+                <p>No reviews yet.</p>
+                {% endfor %}
+                
+                {% if user.is_authenticated %}
+                <a href="{% url 'add_review' hotel.id %}" class="btn btn-sm btn-primary">Add Review</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

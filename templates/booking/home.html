@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+
+{% block title %}Home{% endblock %}
+
+{% block content %}
+<div class="jumbotron bg-light p-5 rounded mb-4">
+    <h1 class="display-4">Find Your Perfect Stay</h1>
+    <p class="lead">Book hotels with ease and comfort</p>
+    
+    <form method="GET" class="row g-3 mt-4">
+        <div class="col-md-3">
+            {{ form.city }}
+        </div>
+        <div class="col-md-3">
+            {{ form.check_in }}
+        </div>
+        <div class="col-md-3">
+            {{ form.check_out }}
+        </div>
+        <div class="col-md-2">
+            {{ form.guests }}
+        </div>
+        <div class="col-md-1">
+            <button type="submit" class="btn btn-primary w-100">Search</button>
+        </div>
+    </form>
+</div>
+
+<h2 class="mb-4">Featured Hotels</h2>
+<div class="row">
+    {% for hotel in featured_hotels %}
+    <div class="col-md-4 mb-4">
+        <div class="card hotel-card">
+            {% if hotel.image %}
+            <img src="{{ hotel.image.url }}" class="card-img-top" style="height: 200px; object-fit: cover;">
+            {% endif %}
+            <div class="card-body">
+                <h5 class="card-title">{{ hotel.name }}</h5>
+                <p class="card-text">{{ hotel.city }}, {{ hotel.country }}</p>
+                <p class="card-text">
+                    <small class="text-muted">
+                        <i class="bi bi-star-fill text-warning"></i> {{ hotel.rating|floatformat:1 }}
+                    </small>
+                </p>
+                <a href="{% url 'hotel_detail' hotel.pk %}" class="btn btn-primary">View Details</a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

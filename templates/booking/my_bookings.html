@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+
+{% block title %}My Bookings{% endblock %}
+
+{% block content %}
+<h2>My Bookings</h2>
+{% if bookings %}
+<table class="table">
+    <thead>
+        <tr>
+            <th>Booking Number</th>
+            <th>Hotel</th>
+            <th>Room</th>
+            <th>Check-in</th>
+            <th>Check-out</th>
+            <th>Total Price</th>
+            <th>Status</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for booking in bookings %}
+        <tr>
+            <td>{{ booking.booking_number }}</td>
+            <td>{{ booking.room.hotel.name }}</td>
+            <td>Room {{ booking.room.room_number }}</td>
+            <td>{{ booking.check_in_date }}</td>
+            <td>{{ booking.check_out_date }}</td>
+            <td>${{ booking.total_price }}</td>
+            <td>
+                <span class="badge bg-{% if booking.status == 'confirmed' %}success{% elif booking.status == 'cancelled' %}danger{% else %}info{% endif %}">
+                    {{ booking.get_status_display }}
+                </span>
+            </td>
+            <td>
+                <a href="{% url 'booking_detail' booking.pk %}" class="btn btn-sm btn-primary">View</a>
+                {% if booking.status != 'cancelled' and booking.status != 'checked_out' %}
+                <a href="{% url 'cancel_booking' booking.pk %}" class="btn btn-sm btn-danger">Cancel</a>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p>You have no bookings yet.</p>
+{% endif %}
+{% endblock %}
